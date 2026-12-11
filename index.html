@@ -40,17 +40,22 @@ button{font-family:inherit}
 .pulseB{animation:pulseB .7s .75s ease-out both}
 .cursor{transition:top .7s cubic-bezier(.3,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){.bar,.grow,.pulseA,.pulseB{animation:none}.cursor{transition:none}}
+.snkpad{width:48px;height:48px;font-size:18px;background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.snkpad:hover{background:var(--ink);color:var(--paper)}
+#nn-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+#app{position:relative;z-index:1}
 @media (max-width:760px){.flow{flex-direction:column!important}.link svg{transform:rotate(90deg)}.big{font-size:40px!important}.sat{display:none!important}.side{flex-basis:100%!important;border-right:0!important;border-bottom:1px solid var(--line)}.cursor{display:none!important}}
 </style>
 
 <script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"||fromNode.nodeName==="BODY"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});</script>
 </head>
 <body>
+<canvas id="nn-bg" aria-hidden="true"></canvas>
 <div id="app"></div>
 <template id="tpl">
 
 
-<div onMouseMove="{{onSpot}}" style="{{rootStyle}} min-height:100%; background-color:var(--paper); background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,10%), var(--glow), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size:100% 100%, 28px 28px, 28px 28px; color:var(--ink); font-family:'Public Sans', system-ui, sans-serif; font-size:16px; line-height:1.6; padding-bottom:48px">
+<div onMouseMove="{{onSpot}}" style="{{rootStyle}} min-height:100%; background-color:transparent; background-image:radial-gradient(380px circle at var(--mx,50%) var(--my,10%), var(--glow), transparent 70%), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size:100% 100%, 28px 28px, 28px 28px; color:var(--ink); font-family:'Public Sans', system-ui, sans-serif; font-size:16px; line-height:1.6; padding-bottom:48px">
 <div style="max-width:1080px; margin:0 auto; padding:0 24px">
 
 <!-- top bar -->
@@ -62,6 +67,7 @@ button{font-family:inherit}
     <a href="#education" style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase">Education</a>
     <a href="#certificates" style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase">Certificates</a>
     <a href="#workshops" style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase">Workshops</a>
+    <a href="#play" style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase">Play</a>
     <a href="#contact" style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase">Contact</a>
     <button class="ghost" type="button" onClick="{{toggleTheme}}" style="font:500 11px/1 'IBM Plex Mono',monospace; letter-spacing:.1em; text-transform:uppercase; background:transparent; color:var(--ink); border:1.5px solid var(--ink); padding:10px 12px; min-height:40px; cursor:pointer">{{themeLabel}}</button>
   </nav>
@@ -398,6 +404,36 @@ button{font-family:inherit}
   </div>
 </section>
 
+<!-- play -->
+<section id="play" style="padding:40px 0; border-top:1.5px solid var(--ink)">
+  <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; margin-bottom:24px">
+    <h2 style="margin:0; font-family:'Big Shoulders Display','Arial Narrow',sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; font-size:52px">Snake</h2>
+    <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink2)">A short break</span>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start">
+    <div style="flex:0 1 440px; min-width:0; max-width:100%">
+      <canvas id="snake" width="440" height="440" tabindex="0" aria-label="Snake game. Press Enter or Start to play, steer with the arrow keys or W A S D, and press Space to pause." style="display:block; width:100%; height:auto; aspect-ratio:1; border:1.5px solid var(--ink); background:var(--sheet); touch-action:none; cursor:pointer"></canvas>
+    </div>
+    <div style="flex:1 1 300px; min-width:0; display:grid; gap:18px; align-content:start">
+      <p style="margin:0; max-width:48ch">Eat the red bugs. Each one makes the snake longer and a little faster. Hitting a wall or your own tail ends the run.</p>
+      <ul style="margin:0; padding:0; list-style:none; display:grid; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:12.5px">
+        <li><span style="color:var(--red)">Arrows / WASD</span> steer</li>
+        <li><span style="color:var(--red)">Space</span> pause and resume</li>
+        <li><span style="color:var(--red)">Enter</span> start or restart</li>
+        <li><span style="color:var(--red)">Phone</span> swipe on the board or use the pad</li>
+      </ul>
+      <div style="display:flex; flex-wrap:wrap; gap:12px">
+        <button class="solid" type="button" onClick="{{snakeStart}}" style="font:500 12px/1 'IBM Plex Mono',monospace; letter-spacing:.1em; text-transform:uppercase; padding:14px 18px; border:1.5px solid var(--ink); background:var(--ink); color:var(--paper); cursor:pointer">Start</button>
+        <button class="line" type="button" onClick="{{snakePause}}" style="font:500 12px/1 'IBM Plex Mono',monospace; letter-spacing:.1em; text-transform:uppercase; padding:14px 18px; border:1.5px solid var(--ink); background:transparent; color:var(--ink); cursor:pointer">Pause</button>
+      </div>
+      <div role="group" aria-label="Direction pad" style="display:grid; grid-template-columns:repeat(3, 48px); gap:6px">
+        <span></span><button class="snkpad" type="button" onClick="{{snakeUp}}" aria-label="Up">&#9650;</button><span></span>
+        <button class="snkpad" type="button" onClick="{{snakeLeft}}" aria-label="Left">&#9664;</button><button class="snkpad" type="button" onClick="{{snakeDown}}" aria-label="Down">&#9660;</button><button class="snkpad" type="button" onClick="{{snakeRight}}" aria-label="Right">&#9654;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- contact -->
 <section id="contact" style="padding:40px 0; border-top:1.5px solid var(--ink)">
   <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 24px; margin-bottom:24px">
@@ -489,7 +525,7 @@ root.addEventListener('mouseout',function(e){
   var el=e.target.closest('[data-h-mouseleave]');if(!el||el.contains(e.relatedTarget))return;
   var fn=handlers[el.getAttribute('data-h-mouseleave')];if(fn)fn({currentTarget:el,target:e.target});
 });
-window.__start=function(C){inst=new C({theme:'light'});draw();if(inst.componentDidMount)inst.componentDidMount();};
+window.__start=function(C){inst=new C({theme:'dark'});draw();if(inst.componentDidMount)inst.componentDidMount();};
 })();
 </script>
 <script>
@@ -663,7 +699,7 @@ var TERM = '$ whoami\nhamed-adel, CSE student at AIUB\n$ git log --oneline -3\na
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { wi: 0, tpos: 0, dark: null, proj: 0, shot: 0, lb: false, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
+    this.state = { wi: 0, tpos: 0, dark: (function () { try { var t = localStorage.getItem('theme'); return t === 'light' ? false : t === 'dark' ? true : null; } catch (e) { return null; } })(), proj: 0, shot: 0, lb: false, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
   }
 
   componentDidMount() {
@@ -728,6 +764,9 @@ class Component extends DCLogic {
     var T = dark
       ? { paper: '#0a1f3a', sheet: '#0e2a4d', ink: '#e3edf8', ink2: '#9fb8d2', line: '#36618f', grid: '#12335a', red: '#ff8576', redink: '#0a1f3a', glow: 'rgba(255,133,118,.16)' }
       : { paper: '#f1f4f8', sheet: '#fbfcfd', ink: '#12243a', ink2: '#455a72', line: '#b3c2d3', grid: '#e1e8f0', red: '#c42f2b', redink: '#ffffff', glow: 'rgba(196,47,43,.10)' };
+    window.__theme = { dark: dark, ink: T.ink, ink2: T.ink2, red: T.red, paper: T.paper };
+    document.documentElement.style.background = T.paper;
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     var rootStyle = '--paper:' + T.paper + ';--sheet:' + T.sheet + ';--ink:' + T.ink + ';--ink2:' + T.ink2 + ';--line:' + T.line + ';--grid:' + T.grid + ';--red:' + T.red + ';--redink:' + T.redink + ';--glow:' + T.glow + ';';
 
     /* projects */
@@ -885,17 +924,243 @@ class Component extends DCLogic {
       word: WORDS[s.wi % WORDS.length],
       nextWord: function () { self.setState({ wi: s.wi + 1 }); },
       themeLabel: dark ? 'Light theme' : 'Dark theme',
-      toggleTheme: function () { self.setState({ dark: !dark }); },
+      toggleTheme: function () { try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch (e) {} self.setState({ dark: !dark }); },
       projChips: projChips, cards: cards, proj: proj, lb: lb, projCount: PROJECTS.length + ' projects / ' + cards.length + ' shown',
       skillChips: skillChips, skillRows: skillRows,
       certTabs: certTabs, certItems: certItems, certNote: certNote, copied: s.copied,
       copyMail: function () { self.copy('hamedmohammedadel@gmail.com'); },
-      wsChips: wsChips, wsItems: wsItems
+      wsChips: wsChips, wsItems: wsItems,
+      snakeStart: function () { if (window.SNAKE) window.SNAKE.start(); },
+      snakePause: function () { if (window.SNAKE) window.SNAKE.pause(); },
+      snakeUp: function () { if (window.SNAKE) window.SNAKE.turn(0, -1); },
+      snakeDown: function () { if (window.SNAKE) window.SNAKE.turn(0, 1); },
+      snakeLeft: function () { if (window.SNAKE) window.SNAKE.turn(-1, 0); },
+      snakeRight: function () { if (window.SNAKE) window.SNAKE.turn(1, 0); }
     };
   }
 }
 
 window.__start(Component);
+</script>
+<script>
+/* background: a small neural network with signals and a self-attention fan */
+(function () {
+  var cv = document.getElementById('nn-bg');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var W = 0, H = 0, nodes = [], layers = [], edges = [], out = [], pulses = [];
+  var mouse = { x: -9999, y: -9999 }, last = 0, spawnAt = 0, attnAt = 0, attnQ = 0, attnW = [];
+  function rgba(hex, a) {
+    var h = hex.replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
+    var n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function build() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var sizes = W < 700 ? [3, 5, 6, 5, 3] : [4, 7, 9, 9, 7, 4];
+    nodes = []; layers = []; edges = []; out = []; pulses = [];
+    sizes.forEach(function (n, l) {
+      var x = W * (0.07 + 0.86 * l / (sizes.length - 1)), ids = [];
+      for (var i = 0; i < n; i++) {
+        var y = H * (0.14 + 0.72 * (n === 1 ? 0.5 : i / (n - 1)));
+        ids.push(nodes.length); out.push([]);
+        nodes.push({ bx: x, by: y, x: x, y: y, l: l, act: 0, ph: Math.random() * 6.28, cool: 0 });
+      }
+      layers.push(ids);
+    });
+    for (var l = 0; l < layers.length - 1; l++) layers[l].forEach(function (a) {
+      layers[l + 1].forEach(function (b) { out[a].push(edges.length); edges.push({ a: a, b: b, w: Math.random() * 2 - 1, hot: 0 }); });
+    });
+    newAttention();
+  }
+  function newAttention() {
+    var mid = layers[Math.floor(layers.length / 2)], z = 0;
+    attnQ = mid[Math.floor(Math.random() * mid.length)];
+    attnW = mid.map(function () { var v = Math.exp(Math.random() * 3); z += v; return v; }).map(function (v) { return v / z; });
+  }
+  function fire(id, depth) {
+    var n = nodes[id]; n.act = 1;
+    if (pulses.length > 90 || depth > 6) return;
+    var o = out[id]; if (!o.length) return;
+    var k = 1 + (Math.random() < 0.45 ? 1 : 0);
+    for (var i = 0; i < k; i++) {
+      var e = o[Math.floor(Math.random() * o.length)];
+      pulses.push({ e: e, p: 0, v: 0.6 + Math.random() * 0.5, d: depth + 1 });
+    }
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    var t = window.__theme || { dark: true, ink2: '#9fb8d2', red: '#ff8576' };
+    var base = t.dark ? 1 : 0.7;
+    ctx.clearRect(0, 0, W, H);
+    if (now > spawnAt) { spawnAt = now + 650 + Math.random() * 700; var inp = layers[0]; fire(inp[Math.floor(Math.random() * inp.length)], 0); }
+    if (now > attnAt) { attnAt = now + 2600; newAttention(); }
+    /* nodes lean toward the pointer and wake up near it */
+    nodes.forEach(function (n, i) {
+      var dx = mouse.x - n.bx, dy = mouse.y - n.by, d = Math.sqrt(dx * dx + dy * dy), f = Math.max(0, 1 - d / 220);
+      n.x = n.bx + dx * f * 0.18 + Math.sin(now / 1900 + n.ph) * 3;
+      n.y = n.by + dy * f * 0.18 + Math.cos(now / 2300 + n.ph) * 3;
+      if (d < 70 && n.cool < now) { n.cool = now + 900; fire(i, 0); }
+      n.act = Math.max(0, n.act - dt * 1.4);
+    });
+    /* edges */
+    ctx.lineWidth = 1;
+    edges.forEach(function (e) {
+      var a = nodes[e.a], b = nodes[e.b];
+      e.hot = Math.max(0, e.hot - dt * 1.2);
+      var al = (0.035 + Math.abs(e.w) * 0.035 + e.hot * 0.35) * base;
+      ctx.strokeStyle = e.hot > 0.05 ? rgba(t.red, al) : rgba(t.ink2, al);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    /* self-attention fan in the middle layer: one query attends to every token */
+    var mid = layers[Math.floor(layers.length / 2)], q = nodes[attnQ];
+    mid.forEach(function (id, k) {
+      if (id === attnQ) return;
+      var n = nodes[id], bend = 40 + Math.abs(n.y - q.y) * 0.35;
+      ctx.strokeStyle = rgba(t.red, (0.05 + attnW[k] * 0.55) * base);
+      ctx.lineWidth = 0.6 + attnW[k] * 4;
+      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.quadraticCurveTo(q.x + bend, (q.y + n.y) / 2, n.x, n.y); ctx.stroke();
+    });
+    ctx.lineWidth = 1;
+    /* pulses */
+    for (var i = pulses.length - 1; i >= 0; i--) {
+      var p = pulses[i], e = edges[p.e], a = nodes[e.a], b = nodes[e.b];
+      p.p += dt * p.v; e.hot = Math.max(e.hot, 0.5);
+      if (p.p >= 1) { pulses.splice(i, 1); fire(e.b, p.d); continue; }
+      var x = a.x + (b.x - a.x) * p.p, y = a.y + (b.y - a.y) * p.p;
+      ctx.fillStyle = rgba(t.red, 0.18 * base); ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = rgba(t.red, 0.85 * base); ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.283); ctx.fill();
+    }
+    /* nodes on top */
+    nodes.forEach(function (n) {
+      var r = 3 + n.act * 3.5;
+      if (n.act > 0.05) { ctx.fillStyle = rgba(t.red, 0.16 * n.act * base); ctx.beginPath(); ctx.arc(n.x, n.y, r + 9, 0, 6.283); ctx.fill(); }
+      ctx.fillStyle = n.act > 0.3 ? rgba(t.red, (0.4 + n.act * 0.5) * base) : rgba(t.ink2, 0.32 * base);
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 6.283); ctx.fill();
+    });
+    if (!reduce && !document.hidden) requestAnimationFrame(frame);
+  }
+  window.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  document.addEventListener('mouseleave', function () { mouse.x = mouse.y = -9999; });
+  /* a click on empty page space sends a wave through the network */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a,button,input,canvas,img,.lightbox')) return;
+    layers[0].forEach(function (id) { fire(id, 0); });
+  });
+  window.addEventListener('resize', function () { build(); if (reduce) frame(performance.now()); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) { last = 0; requestAnimationFrame(frame); } });
+  build();
+  requestAnimationFrame(frame);
+})();
+
+/* snake */
+(function () {
+  var N = 22, CELL = 20, snake, dir, queue, food, score, best = 0, state = 'idle', timer = null;
+  try { best = parseInt(localStorage.getItem('snakeBest'), 10) || 0; } catch (e) {}
+  function cv() { return document.getElementById('snake'); }
+  function col(c, name, fb) { var v = getComputedStyle(c).getPropertyValue(name).trim(); return v || fb; }
+  function reset() {
+    snake = [{ x: 8, y: 11 }, { x: 7, y: 11 }, { x: 6, y: 11 }];
+    dir = { x: 1, y: 0 }; queue = []; score = 0; placeFood();
+  }
+  function placeFood() {
+    do { food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
+    while (snake.some(function (s) { return s.x === food.x && s.y === food.y; }));
+  }
+  function speed() { return Math.max(55, 135 - snake.length * 2.5); }
+  function loop() { step(); render(); if (state === 'run') timer = setTimeout(loop, speed()); }
+  function step() {
+    if (queue.length) dir = queue.shift();
+    var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+    var hitSelf = snake.some(function (s, i) { return i < snake.length - 1 && s.x === h.x && s.y === h.y; });
+    if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || hitSelf) {
+      state = 'over';
+      if (score > best) { best = score; try { localStorage.setItem('snakeBest', best); } catch (e) {} }
+      return;
+    }
+    snake.unshift(h);
+    if (h.x === food.x && h.y === food.y) { score++; placeFood(); } else snake.pop();
+  }
+  function render() {
+    var c = cv(); if (!c) return;
+    var g = c.getContext('2d'), ink = col(c, '--ink', '#e3edf8'), ink2 = col(c, '--ink2', '#9fb8d2'), red = col(c, '--red', '#ff8576'),
+      grid = col(c, '--grid', '#12335a'), sheet = col(c, '--sheet', '#0e2a4d'), S = N * CELL;
+    g.fillStyle = sheet; g.fillRect(0, 0, S, S);
+    g.strokeStyle = grid; g.lineWidth = 1;
+    for (var i = 1; i < N; i++) { g.beginPath(); g.moveTo(i * CELL + .5, 0); g.lineTo(i * CELL + .5, S); g.moveTo(0, i * CELL + .5); g.lineTo(S, i * CELL + .5); g.stroke(); }
+    /* food: a small red bug */
+    var fx = food.x * CELL + CELL / 2, fy = food.y * CELL + CELL / 2;
+    g.strokeStyle = red; g.lineWidth = 1.5; g.beginPath();
+    g.moveTo(fx - 7, fy - 4); g.lineTo(fx + 7, fy + 4); g.moveTo(fx + 7, fy - 4); g.lineTo(fx - 7, fy + 4); g.moveTo(fx - 7, fy); g.lineTo(fx + 7, fy); g.stroke();
+    g.fillStyle = red; g.fillRect(fx - 4, fy - 5, 8, 10);
+    /* snake */
+    snake.forEach(function (s, k) {
+      g.globalAlpha = k === 0 ? 1 : Math.max(0.45, 1 - k / (snake.length + 6));
+      g.fillStyle = k === 0 ? ink : ink2;
+      g.fillRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4);
+    });
+    g.globalAlpha = 1;
+    var hd = snake[0]; g.fillStyle = red;
+    g.fillRect(hd.x * CELL + 10 + dir.x * 4 - 2 + dir.y * 4, hd.y * CELL + 10 + dir.y * 4 - 2 + dir.x * 4, 4, 4);
+    g.fillRect(hd.x * CELL + 10 + dir.x * 4 - 2 - dir.y * 4, hd.y * CELL + 10 + dir.y * 4 - 2 - dir.x * 4, 4, 4);
+    /* HUD */
+    g.font = '500 12px "IBM Plex Mono", monospace'; g.fillStyle = ink2; g.textBaseline = 'top';
+    g.fillText('SCORE ' + score, 10, 8); g.textAlign = 'right'; g.fillText('BEST ' + best, S - 10, 8); g.textAlign = 'left';
+    if (state !== 'run') {
+      g.fillStyle = sheet; g.globalAlpha = .82; g.fillRect(0, S / 2 - 46, S, 92); g.globalAlpha = 1;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = state === 'over' ? red : ink; g.font = '800 34px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      g.fillText(state === 'over' ? 'GAME OVER' : state === 'pause' ? 'PAUSED' : 'SNAKE', S / 2, S / 2 - 12);
+      g.fillStyle = ink2; g.font = '500 12px "IBM Plex Mono", monospace';
+      g.fillText(state === 'pause' ? 'Space to resume' : 'Enter or tap to ' + (state === 'over' ? 'play again' : 'start'), S / 2, S / 2 + 20);
+      g.textAlign = 'left';
+    }
+  }
+  function start() {
+    clearTimeout(timer);
+    if (state === 'pause') { state = 'run'; loop(); return; }
+    reset(); state = 'run'; var c = cv(); if (c) c.focus({ preventScroll: true }); loop();
+  }
+  function pause() {
+    if (state === 'run') { state = 'pause'; clearTimeout(timer); render(); }
+    else if (state === 'pause') start();
+  }
+  function turn(x, y) {
+    if (state === 'idle' || state === 'over') { start(); }
+    var lastDir = queue.length ? queue[queue.length - 1] : dir;
+    if ((x === -lastDir.x && y === -lastDir.y) || (x === lastDir.x && y === lastDir.y) || queue.length > 2) return;
+    queue.push({ x: x, y: y });
+  }
+  window.SNAKE = { start: start, pause: pause, turn: turn, state: function () { return state; }, score: function () { return score; } };
+  var KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0] };
+  document.addEventListener('keydown', function (e) {
+    if (document.querySelector('.lightbox') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    var focused = document.activeElement === cv();
+    if (state !== 'run' && state !== 'pause' && !focused) return;
+    if (state === 'pause' && !focused && e.key !== ' ') return;
+    if (KEYS[e.key] && state === 'run') { e.preventDefault(); turn(KEYS[e.key][0], KEYS[e.key][1]); }
+    else if (e.key === ' ' || e.key === 'p' || e.key === 'P') { e.preventDefault(); if (state === 'run' || state === 'pause') pause(); else start(); }
+    else if (e.key === 'Enter' && focused) { e.preventDefault(); start(); }
+    else if (KEYS[e.key] && focused) { e.preventDefault(); turn(KEYS[e.key][0], KEYS[e.key][1]); }
+  });
+  var sx = null, sy = null;
+  document.addEventListener('pointerdown', function (e) { if (e.target === cv()) { sx = e.clientX; sy = e.clientY; } });
+  document.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = sy = null;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) { if (state !== 'run') start(); return; }
+    if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0); else turn(0, dy > 0 ? 1 : -1);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'run') pause(); });
+  reset();
+  /* redraw while idle so the board follows theme changes */
+  setInterval(function () { if (state !== 'run') render(); }, 400);
+  render();
+})();
 </script>
 </body>
 </html>
