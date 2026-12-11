@@ -736,10 +736,35 @@ var PROJECTS = [
 var WORDS = ['desktop apps in C#', 'Django websites', 'NLP models', 'YOLO detectors', 'things that run'];
 var TERM = '$ whoami\nhamed-adel, CSE student at AIUB\n$ git log --oneline -3\na41c9e2 Prescription YOLO: mAP 0.87\n7be03d1 Authorship NLP: RoBERTa 69.7%\nc9f5a10 PlanPro: role dashboards\n$ cgpa --show\n3.94 / 4.00 (expected May 2027)';
 
+var MEM_DECK = ['C#', 'Java', 'Python', 'SQL', 'Dart', 'PHP', 'JS', 'Django'];
+var TTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function newMem() {
+  var d = MEM_DECK.concat(MEM_DECK);
+  for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; }
+  return { cards: d.map(function (v) { return { v: v, up: false, done: false }; }), open: [], moves: 0, lock: false, msg: '' };
+}
+function tttWinner(b) {
+  for (var i = 0; i < TTT_LINES.length; i++) { var l = TTT_LINES[i]; if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return { p: b[l[0]], line: l }; }
+  return b.every(function (c) { return c; }) ? { p: 'draw', line: [] } : null;
+}
+function tttBest(b, me) {
+  var w = tttWinner(b);
+  if (w) return { score: w.p === 'O' ? 10 : w.p === 'X' ? -10 : 0 };
+  var best = { score: me === 'O' ? -99 : 99, move: -1 };
+  for (var i = 0; i < 9; i++) {
+    if (b[i]) continue;
+    b[i] = me; var r = tttBest(b, me === 'O' ? 'X' : 'O'); b[i] = '';
+    var sc = r.score - (r.score > 0 ? 1 : r.score < 0 ? -1 : 0);
+    if (me === 'O' ? sc > best.score : sc < best.score) best = { score: sc, move: i };
+  }
+  return best;
+}
+function lsNum(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
+
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { wi: 0, tpos: 0, dark: (function () { try { var t = localStorage.getItem('theme'); return t === 'light' ? false : t === 'dark' ? true : null; } catch (e) { return null; } })(), proj: 0, shot: 0, lb: false, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
+    this.state = { wi: 0, tpos: 0, dark: (function () { try { var t = localStorage.getItem('theme'); return t === 'light' ? false : t === 'dark' ? true : null; } catch (e) { return null; } })(), proj: 0, shot: 0, lb: false, game: 'snake', mem: newMem(), memBest: lsNum('memBest'), ttt: ['', '', '', '', '', '', '', '', ''], tttBusy: false, tally: { w: 0, l: 0, d: 0 }, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
   }
 
   componentDidMount() {
@@ -786,6 +811,48 @@ class Component extends DCLogic {
     this.setState({ lb: false });
     var f = this.lastFocus;
     setTimeout(function () { if (f && f.focus) f.focus(); }, 60);
+  }
+
+  memFlip(k) {
+    var self = this, m = this.state.mem, c = m.cards[k];
+    if (m.lock || c.up || c.done) return;
+    c.up = true; m.open.push(k); m.msg = '';
+    if (m.open.length === 2) {
+      m.moves++;
+      var a = m.cards[m.open[0]], b = m.cards[m.open[1]];
+      if (a.v === b.v) {
+        a.done = b.done = true; m.open = [];
+        if (m.cards.every(function (x) { return x.done; })) {
+          var best = this.state.memBest;
+          if (!best || m.moves < best) { best = m.moves; try { localStorage.setItem('memBest', best); } catch (e) {} }
+          m.msg = 'All pairs found in ' + m.moves + ' moves.';
+          this.setState({ mem: m, memBest: best }); return;
+        }
+      } else {
+        m.lock = true;
+        setTimeout(function () { a.up = b.up = false; m.open = []; m.lock = false; self.setState({ mem: m }); }, 800);
+      }
+    }
+    this.setState({ mem: m });
+  }
+
+  tttPlay(i) {
+    var self = this, b = this.state.ttt.slice();
+    if (b[i] || this.state.tttBusy || tttWinner(b)) return;
+    b[i] = 'X';
+    if (tttWinner(b)) { this.tttEnd(b); return; }
+    this.setState({ ttt: b, tttBusy: true });
+    setTimeout(function () {
+      var nb = b.slice(); nb[tttBest(nb, 'O').move] = 'O';
+      self.setState({ ttt: nb, tttBusy: false });
+      if (tttWinner(nb)) self.tttEnd(nb);
+    }, 320);
+  }
+
+  tttEnd(b) {
+    var w = tttWinner(b), t = Object.assign({}, this.state.tally);
+    if (w.p === 'X') t.w++; else if (w.p === 'O') t.l++; else t.d++;
+    this.setState({ ttt: b, tttBusy: false, tally: t });
   }
 
   copy(text) {
@@ -970,6 +1037,34 @@ class Component extends DCLogic {
       certTabs: certTabs, certItems: certItems, certNote: certNote, copied: s.copied,
       copyMail: function () { self.copy('hamedmohammedadel@gmail.com'); },
       wsChips: wsChips, wsItems: wsItems,
+      gameTabs: [['snake', 'Snake'], ['memory', 'Memory'], ['ttt', 'Tic-tac-toe']].map(function (g) {
+        var on = s.game === g[0];
+        return { label: g[1], on: on, bg: on ? T.ink : 'transparent', fg: on ? T.paper : T.ink,
+          pick: function () { if (g[0] !== 'snake' && window.SNAKE && window.SNAKE.state() === 'run') window.SNAKE.pause(); self.setState({ game: g[0] }); } };
+      }),
+      gameShow: { snake: s.game === 'snake' ? 'block' : 'none', memory: s.game === 'memory' ? 'flex' : 'none', ttt: s.game === 'ttt' ? 'flex' : 'none' },
+      mem: {
+        moves: s.mem.moves, pairs: s.mem.cards.filter(function (c) { return c.done; }).length / 2 + ' / 8', best: s.memBest ? s.memBest + ' moves' : '-', msg: s.mem.msg,
+        reset: function () { self.setState({ mem: newMem() }); },
+        cards: s.mem.cards.map(function (c, k) {
+          var show = c.up || c.done;
+          return { face: show ? c.v : '{ }', aria: show ? 'Card ' + (k + 1) + ': ' + c.v : 'Card ' + (k + 1) + ', face down',
+            bg: show ? T.sheet : T.ink, fg: c.done ? T.red : show ? T.ink : T.ink2, border: c.done ? T.red : T.ink,
+            flip: function () { self.memFlip(k); } };
+        })
+      },
+      ttt: (function () {
+        var w = tttWinner(s.ttt), win = w ? w.line : [];
+        return {
+          msg: !w ? (s.tttBusy ? 'Computer is thinking...' : 'Your move.') : w.p === 'X' ? 'You won. That should not happen.' : w.p === 'O' ? 'The computer wins this one.' : 'Draw. Minimax holds.',
+          tally: 'You ' + s.tally.w + '  /  Computer ' + s.tally.l + '  /  Draws ' + s.tally.d,
+          reset: function () { self.setState({ ttt: ['', '', '', '', '', '', '', '', ''], tttBusy: false }); },
+          cells: s.ttt.map(function (v, i) {
+            return { v: v, aria: 'Square ' + (i + 1) + (v ? ', ' + v : ', empty'), bg: win.indexOf(i) >= 0 ? T.grid : T.sheet,
+              fg: v === 'O' ? T.red : T.ink, cursor: v || w ? 'default' : 'pointer', play: function () { self.tttPlay(i); } };
+          })
+        };
+      })(),
       snakeStart: function () { if (window.SNAKE) window.SNAKE.start(); },
       snakePause: function () { if (window.SNAKE) window.SNAKE.pause(); },
       snakeUp: function () { if (window.SNAKE) window.SNAKE.turn(0, -1); },
@@ -983,115 +1078,210 @@ class Component extends DCLogic {
 window.__start(Component);
 </script>
 <script>
-/* background: a small neural network with signals and a self-attention fan */
+/* background: a quiet blueprint network at the top, a CNN that runs as you scroll */
 (function () {
   var cv = document.getElementById('nn-bg');
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
   var reduce = false;
   try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var W = 0, H = 0, nodes = [], layers = [], edges = [], out = [], pulses = [];
-  var mouse = { x: -9999, y: -9999 }, last = 0, spawnAt = 0, attnAt = 0, attnQ = 0, attnW = [];
+  var W = 0, H = 0, nodes = [], layers = [], edges = [], out = [], dashes = [], mouse = { x: -9999, y: -9999 }, last = 0, spawnAt = 0;
+  var DIGIT = [];
+  (function () { /* a 12x12 "7" for the CNN input */
+    for (var c = 2; c <= 9; c++) DIGIT.push([c, 2], [c, 3]);
+    for (var r = 4; r <= 10; r++) { var c0 = Math.round(9 - (r - 4) * 0.62); DIGIT.push([c0, r], [c0 + 1, r]); }
+  })();
+  function lit(c, r) { for (var i = 0; i < DIGIT.length; i++) if (DIGIT[i][0] === c && DIGIT[i][1] === r) return 1; return 0; }
   function rgba(hex, a) {
     var h = hex.replace('#', ''); if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
-    var n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+    var n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + Math.max(0, a) + ')';
   }
+  function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function ss(a, b, x) { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+
   function build() {
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var sizes = W < 700 ? [3, 5, 6, 5, 3] : [4, 7, 9, 9, 7, 4];
-    nodes = []; layers = []; edges = []; out = []; pulses = [];
+    var sizes = W < 700 ? [3, 4, 4, 2] : [4, 6, 6, 3];
+    nodes = []; layers = []; edges = []; out = []; dashes = [];
     sizes.forEach(function (n, l) {
-      var x = W * (0.07 + 0.86 * l / (sizes.length - 1)), ids = [];
+      var x = W * (0.1 + 0.8 * l / (sizes.length - 1)), ids = [];
       for (var i = 0; i < n; i++) {
-        var y = H * (0.14 + 0.72 * (n === 1 ? 0.5 : i / (n - 1)));
         ids.push(nodes.length); out.push([]);
-        nodes.push({ bx: x, by: y, x: x, y: y, l: l, act: 0, ph: Math.random() * 6.28, cool: 0 });
+        nodes.push({ bx: x, by: H * (0.2 + 0.6 * (n === 1 ? 0.5 : i / (n - 1))), x: 0, y: 0, act: 0, ph: Math.random() * 6.28 });
       }
       layers.push(ids);
     });
+    /* sparse links: each node feeds two or three nodes of the next layer */
     for (var l = 0; l < layers.length - 1; l++) layers[l].forEach(function (a) {
-      layers[l + 1].forEach(function (b) { out[a].push(edges.length); edges.push({ a: a, b: b, w: Math.random() * 2 - 1, hot: 0 }); });
+      var next = layers[l + 1].slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0));
+      next.forEach(function (b) { out[a].push(edges.length); edges.push({ a: a, b: b }); });
     });
-    newAttention();
   }
-  function newAttention() {
-    var mid = layers[Math.floor(layers.length / 2)], z = 0;
-    attnQ = mid[Math.floor(Math.random() * mid.length)];
-    attnW = mid.map(function () { var v = Math.exp(Math.random() * 3); z += v; return v; }).map(function (v) { return v / z; });
+  function send(id) {
+    nodes[id].act = 1;
+    if (dashes.length > 24) return;
+    var o = out[id]; if (o.length) dashes.push({ e: o[Math.floor(Math.random() * o.length)], p: 0, v: 0.35 + Math.random() * 0.25 });
   }
-  function fire(id, depth) {
-    var n = nodes[id]; n.act = 1;
-    if (pulses.length > 90 || depth > 6) return;
-    var o = out[id]; if (!o.length) return;
-    var k = 1 + (Math.random() < 0.45 ? 1 : 0);
-    for (var i = 0; i < k; i++) {
-      var e = o[Math.floor(Math.random() * o.length)];
-      pulses.push({ e: e, p: 0, v: 0.6 + Math.random() * 0.5, d: depth + 1 });
+
+  function drawAnn(now, dt, t, A) {
+    if (A <= 0.01) return;
+    nodes.forEach(function (n) {
+      var dx = mouse.x - n.bx, dy = mouse.y - n.by, f = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 260);
+      n.x = n.bx + dx * f * 0.08 + Math.sin(now / 2600 + n.ph) * 2;
+      n.y = n.by + dy * f * 0.08 + Math.cos(now / 3100 + n.ph) * 2;
+      n.act = Math.max(0, n.act - dt * 0.8);
+    });
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(t.ink2, 0.16 * A);
+    ctx.beginPath();
+    edges.forEach(function (e) { var a = nodes[e.a], b = nodes[e.b]; ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); });
+    ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    for (var i = dashes.length - 1; i >= 0; i--) {
+      var d = dashes[i], e = edges[d.e], a = nodes[e.a], b = nodes[e.b];
+      d.p += dt * d.v;
+      if (d.p >= 1) { dashes.splice(i, 1); send(e.b); continue; }
+      var len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1, p2 = Math.max(0, d.p - 14 / len);
+      ctx.strokeStyle = rgba(t.red, 0.55 * A);
+      ctx.beginPath(); ctx.moveTo(a.x + (b.x - a.x) * p2, a.y + (b.y - a.y) * p2); ctx.lineTo(a.x + (b.x - a.x) * d.p, a.y + (b.y - a.y) * d.p); ctx.stroke();
+    }
+    ctx.lineWidth = 1.2;
+    nodes.forEach(function (n) {
+      ctx.fillStyle = t.paper; ctx.strokeStyle = rgba(n.act > 0.2 ? t.red : t.ink2, (0.35 + n.act * 0.3) * A);
+      ctx.beginPath(); ctx.arc(n.x, n.y, 5, 0, 6.283); ctx.globalAlpha = A; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+      if (n.act > 0.05) { ctx.fillStyle = rgba(t.red, 0.6 * n.act * A); ctx.beginPath(); ctx.arc(n.x, n.y, 2, 0, 6.283); ctx.fill(); }
+    });
+  }
+
+  /* ---- CNN ---- */
+  function pt(o, u, v, a, b) { return [o[0] + u[0] * a + v[0] * b, o[1] + u[1] * a + v[1] * b]; }
+  function quad(o, u, v, a0, b0, a1, b1) {
+    var p = [pt(o, u, v, a0, b0), pt(o, u, v, a1, b0), pt(o, u, v, a1, b1), pt(o, u, v, a0, b1)];
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (var i = 1; i < 4; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath();
+    return p;
+  }
+  function drawCnn(q, t, A) {
+    if (A <= 0.01) return;
+    var k = Math.min(W / 1300, H / 720), cy = H * 0.54;
+    var L = [
+      { n: 1, s: 210, g: 12, gap: 0, label: 'input 12x12' },
+      { n: 6, s: 165, g: 10, gap: 9, label: 'conv 3x3, 6 maps' },
+      { n: 6, s: 105, g: 5, gap: 8, label: 'max pool 2x2' },
+      { n: 10, s: 80, g: 4, gap: 6, label: 'conv, 10 maps' },
+      { n: 10, s: 48, g: 2, gap: 5, label: 'max pool' },
+      { dense: 12, label: 'dense' },
+      { out: 10, label: 'softmax' }
+    ];
+    var foot = L.map(function (l) { return l.dense || l.out ? 30 * k : (l.s * 0.42 + (l.n - 1) * l.gap) * k; });
+    var total = foot.reduce(function (a, b) { return a + b; }, 0), x = Math.max(W * 0.05, (W - Math.min(W * 0.9, 1250 * k + total)) / 2);
+    var space = (Math.min(W * 0.9, 1250 * k + total) - total) / (L.length - 1);
+    var showAt = [0, 0.02, 0.4, 0.6, 0.74, 0.84, 0.9];
+    L.forEach(function (l, i) {
+      l.x = x; x += foot[i] + space;
+      l.a = A * ss(showAt[i] - 0.05, showAt[i] + 0.02, q);
+      if (l.s) {
+        var s = l.s * k; l.u = [s * 0.42, -s * 0.24]; l.v = [0, s];
+        l.maps = [];
+        for (var m = 0; m < l.n; m++) l.maps.push([l.x + m * l.gap * k, cy - s / 2 + s * 0.12]);
+      }
+    });
+    var lab = function (l, xx, yy) {
+      ctx.fillStyle = rgba(t.ink2, 0.75 * l.a); ctx.font = '500 ' + Math.max(9, Math.round(11 * k)) + 'px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'left'; ctx.fillText(l.label, xx, yy);
+    };
+    /* stacks of maps, back to front */
+    L.forEach(function (l) {
+      if (!l.s || l.a <= 0.01) return;
+      for (var m = l.n - 1; m >= 0; m--) {
+        quad(l.maps[m], l.u, l.v, 0, 0, 1, 1);
+        ctx.fillStyle = rgba(t.paper, 0.9 * l.a); ctx.fill();
+        ctx.strokeStyle = rgba(t.ink2, (m === 0 ? 0.5 : 0.25) * l.a); ctx.lineWidth = 1; ctx.stroke();
+      }
+      lab(l, l.maps[0][0], cy + l.s * k / 2 + 26 * k);
+    });
+    /* input digit */
+    var I = L[0], o = I.maps[0], g = I.g;
+    if (I.a > 0.01) {
+      for (var r = 0; r < g; r++) for (var c = 0; c < g; c++) if (lit(c, r)) { quad(o, I.u, I.v, c / g, r / g, (c + 1) / g, (r + 1) / g); ctx.fillStyle = rgba(t.ink, 0.45 * I.a); ctx.fill(); }
+      ctx.strokeStyle = rgba(t.ink2, 0.14 * I.a); ctx.beginPath();
+      for (var j = 1; j < g; j++) { var p1 = pt(o, I.u, I.v, j / g, 0), p2 = pt(o, I.u, I.v, j / g, 1), p3 = pt(o, I.u, I.v, 0, j / g), p4 = pt(o, I.u, I.v, 1, j / g); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]); }
+      ctx.stroke();
+    }
+    /* a kernel sweeping a source map, filling a target map cell by cell */
+    function sweep(S, T2, ks, tg, prog, act) {
+      if (prog <= 0 || T2.a <= 0.01) return;
+      var steps = tg * tg, idx = Math.min(steps - 1, Math.floor(prog * steps)), so = S.maps[0], to = T2.maps[0], sg = S.g;
+      for (var n = 0; n <= idx; n++) {
+        var cx = n % tg, cyy = Math.floor(n / tg), val = act(cx, cyy);
+        if (val <= 0) continue;
+        quad(to, T2.u, T2.v, cx / tg, cyy / tg, (cx + 1) / tg, (cyy + 1) / tg); ctx.fillStyle = rgba(t.red, (0.12 + 0.4 * val) * T2.a); ctx.fill();
+      }
+      if (prog >= 1) return;
+      var kx = idx % tg, ky = Math.floor(idx / tg), stride = (sg - ks) / Math.max(1, tg - 1);
+      var a0 = Math.round(kx * stride) / sg, b0 = Math.round(ky * stride) / sg, a1 = a0 + ks / sg, b1 = b0 + ks / sg;
+      var src = quad(so, S.u, S.v, a0, b0, a1, b1); ctx.fillStyle = rgba(t.red, 0.22 * A); ctx.fill(); ctx.strokeStyle = rgba(t.red, 0.75 * A); ctx.lineWidth = 1.4; ctx.stroke();
+      var dst = quad(to, T2.u, T2.v, kx / tg, ky / tg, (kx + 1) / tg, (ky + 1) / tg); ctx.strokeStyle = rgba(t.red, 0.85 * A); ctx.stroke();
+      ctx.strokeStyle = rgba(t.red, 0.28 * A); ctx.lineWidth = 1; ctx.beginPath();
+      for (var i = 0; i < 4; i++) { ctx.moveTo(src[i][0], src[i][1]); ctx.lineTo(dst[i][0], dst[i][1]); }
+      ctx.stroke();
+    }
+    function conv1(cx, cy2) { var s = 0; for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) s += lit(cx + a + (cx > 4 ? 1 : 0), cy2 + b + (cy2 > 4 ? 1 : 0)); return s / 5; }
+    sweep(L[0], L[1], 3, 10, clamp((q - 0.03) / 0.37), conv1);
+    sweep(L[1], L[2], 2, 5, clamp((q - 0.42) / 0.16), function (cx, cy2) { return Math.max(conv1(cx * 2, cy2 * 2), conv1(cx * 2 + 1, cy2 * 2 + 1)); });
+    sweep(L[2], L[3], 2, 4, clamp((q - 0.61) / 0.11), function (cx, cy2) { return (cx + cy2) % 3 === 0 ? 0.8 : 0.3; });
+    sweep(L[3], L[4], 2, 2, clamp((q - 0.75) / 0.07), function () { return 0.7; });
+    /* dense and softmax */
+    var D = L[5], O = L[6], p5 = clamp((q - 0.84) / 0.06), p6 = clamp((q - 0.9) / 0.1);
+    var dy = function (i, n, h) { return cy - h / 2 + h * (i / (n - 1)); };
+    if (D.a > 0.01) {
+      var P4 = L[4], c4 = pt(P4.maps[P4.n - 1], P4.u, P4.v, 1, 0.5);
+      ctx.lineWidth = 1;
+      for (var i = 0; i < D.dense; i++) {
+        var yy = dy(i, D.dense, 280 * k);
+        ctx.strokeStyle = rgba(t.ink2, 0.12 * D.a); ctx.beginPath(); ctx.moveTo(c4[0], c4[1]); ctx.lineTo(D.x, yy); ctx.stroke();
+        ctx.fillStyle = t.paper; ctx.strokeStyle = rgba(i % 4 === 1 && p5 > 0 ? t.red : t.ink2, 0.5 * D.a);
+        ctx.beginPath(); ctx.arc(D.x, yy, 4.5 * Math.max(0.7, k), 0, 6.283); ctx.globalAlpha = D.a; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+      }
+      lab(D, D.x - 14 * k, cy + 140 * k + 30 * k);
+    }
+    if (O.a > 0.01) {
+      for (var d = 0; d < O.out; d++) {
+        var oy = dy(d, O.out, 250 * k), win = d === 7;
+        for (var i2 = 0; i2 < D.dense; i2 += 2) {
+          ctx.strokeStyle = rgba(win && p6 > 0 ? t.red : t.ink2, (win ? 0.1 + 0.3 * p6 : 0.06) * O.a);
+          ctx.beginPath(); ctx.moveTo(D.x, dy(i2, D.dense, 280 * k)); ctx.lineTo(O.x, oy); ctx.stroke();
+        }
+        ctx.fillStyle = t.paper; ctx.strokeStyle = rgba(win && p6 > 0 ? t.red : t.ink2, 0.6 * O.a);
+        ctx.beginPath(); ctx.arc(O.x, oy, 6 * Math.max(0.7, k), 0, 6.283); ctx.globalAlpha = O.a; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+        var prob = win ? 0.04 + 0.9 * p6 : 0.06 * (1 - p6) + 0.01;
+        ctx.fillStyle = rgba(win ? t.red : t.ink2, (win ? 0.75 : 0.35) * O.a);
+        ctx.fillRect(O.x + 14 * k, oy - 2, prob * 70 * k, 4);
+        ctx.font = '500 ' + Math.max(9, Math.round(11 * k)) + 'px "IBM Plex Mono", monospace'; ctx.textAlign = 'right';
+        ctx.fillText(String(d), O.x - 12 * k, oy + 4);
+      }
+      ctx.textAlign = 'left';
+      lab(O, O.x - 14 * k, cy + 125 * k + 45 * k);
     }
   }
+
   function frame(now) {
     var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    var t = window.__theme || { dark: true, ink2: '#9fb8d2', red: '#ff8576' };
-    var base = t.dark ? 1 : 0.7;
+    var t = window.__theme || { dark: true, ink: '#e3edf8', ink2: '#9fb8d2', red: '#ff8576', paper: '#0a1f3a' };
+    var G = t.dark ? 0.55 : 0.4; /* overall strength: kept low so text stays easy to read */
+    var max = Math.max(1, document.documentElement.scrollHeight - H), p = clamp(window.scrollY / max);
     ctx.clearRect(0, 0, W, H);
-    if (now > spawnAt) { spawnAt = now + 650 + Math.random() * 700; var inp = layers[0]; fire(inp[Math.floor(Math.random() * inp.length)], 0); }
-    if (now > attnAt) { attnAt = now + 2600; newAttention(); }
-    /* nodes lean toward the pointer and wake up near it */
-    nodes.forEach(function (n, i) {
-      var dx = mouse.x - n.bx, dy = mouse.y - n.by, d = Math.sqrt(dx * dx + dy * dy), f = Math.max(0, 1 - d / 220);
-      n.x = n.bx + dx * f * 0.18 + Math.sin(now / 1900 + n.ph) * 3;
-      n.y = n.by + dy * f * 0.18 + Math.cos(now / 2300 + n.ph) * 3;
-      if (d < 70 && n.cool < now) { n.cool = now + 900; fire(i, 0); }
-      n.act = Math.max(0, n.act - dt * 1.4);
-    });
-    /* edges */
-    ctx.lineWidth = 1;
-    edges.forEach(function (e) {
-      var a = nodes[e.a], b = nodes[e.b];
-      e.hot = Math.max(0, e.hot - dt * 1.2);
-      var al = (0.035 + Math.abs(e.w) * 0.035 + e.hot * 0.35) * base;
-      ctx.strokeStyle = e.hot > 0.05 ? rgba(t.red, al) : rgba(t.ink2, al);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    });
-    /* self-attention fan in the middle layer: one query attends to every token */
-    var mid = layers[Math.floor(layers.length / 2)], q = nodes[attnQ];
-    mid.forEach(function (id, k) {
-      if (id === attnQ) return;
-      var n = nodes[id], bend = 40 + Math.abs(n.y - q.y) * 0.35;
-      ctx.strokeStyle = rgba(t.red, (0.05 + attnW[k] * 0.55) * base);
-      ctx.lineWidth = 0.6 + attnW[k] * 4;
-      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.quadraticCurveTo(q.x + bend, (q.y + n.y) / 2, n.x, n.y); ctx.stroke();
-    });
-    ctx.lineWidth = 1;
-    /* pulses */
-    for (var i = pulses.length - 1; i >= 0; i--) {
-      var p = pulses[i], e = edges[p.e], a = nodes[e.a], b = nodes[e.b];
-      p.p += dt * p.v; e.hot = Math.max(e.hot, 0.5);
-      if (p.p >= 1) { pulses.splice(i, 1); fire(e.b, p.d); continue; }
-      var x = a.x + (b.x - a.x) * p.p, y = a.y + (b.y - a.y) * p.p;
-      ctx.fillStyle = rgba(t.red, 0.18 * base); ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill();
-      ctx.fillStyle = rgba(t.red, 0.85 * base); ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.283); ctx.fill();
-    }
-    /* nodes on top */
-    nodes.forEach(function (n) {
-      var r = 3 + n.act * 3.5;
-      if (n.act > 0.05) { ctx.fillStyle = rgba(t.red, 0.16 * n.act * base); ctx.beginPath(); ctx.arc(n.x, n.y, r + 9, 0, 6.283); ctx.fill(); }
-      ctx.fillStyle = n.act > 0.3 ? rgba(t.red, (0.4 + n.act * 0.5) * base) : rgba(t.ink2, 0.32 * base);
-      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 6.283); ctx.fill();
-    });
+    if (now > spawnAt) { spawnAt = now + 1100 + Math.random() * 900; send(layers[0][Math.floor(Math.random() * layers[0].length)]); }
+    drawAnn(now, dt, t, G * (1 - ss(0.03, 0.1, p)));
+    drawCnn(clamp((p - 0.06) / 0.88), t, G * ss(0.05, 0.12, p));
     if (!reduce && !document.hidden) requestAnimationFrame(frame);
   }
   window.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
   document.addEventListener('mouseleave', function () { mouse.x = mouse.y = -9999; });
-  /* a click on empty page space sends a wave through the network */
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('a,button,input,canvas,img,.lightbox')) return;
-    layers[0].forEach(function (id) { fire(id, 0); });
-  });
   window.addEventListener('resize', function () { build(); if (reduce) frame(performance.now()); });
+  if (reduce) window.addEventListener('scroll', function () { frame(performance.now()); }, { passive: true });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !reduce) { last = 0; requestAnimationFrame(frame); } });
   build();
   requestAnimationFrame(frame);
