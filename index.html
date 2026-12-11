@@ -448,6 +448,22 @@ window.__start=function(C){inst=new C({theme:'light'});draw();if(inst.componentD
 
 var PROJECTS = [
   {
+    name: 'StockFlow', kind: 'Web', title: 'StockFlow: Inventory Management System',
+    blurb: 'An ASP.NET Core inventory system for products, warehouses, purchases, sales and stock movements, with reports.',
+    tags: ['ASP.NET Core', 'EF Core', 'SQL Server'], metric: '15', metricLabel: 'REST API controllers',
+    summary: 'StockFlow (SmartInventory) is a web-based inventory management system built on .NET 10 in a layered architecture: a Model project, a Business Logic Layer with services and AutoMapper, a Data Access Layer with repositories on Entity Framework Core, and an ASP.NET Core MVC web project. Every module has both MVC pages and a REST API, protected by cookie authentication with an admin-only policy.',
+    groups: [],
+    cols: [
+      { h: 'Web (MVC + API)', n: ['15 MVC controllers', '15 API controllers', 'Cookie auth, AdminOnly policy', 'Dashboard charts'] },
+      { h: 'Business layer', n: ['Product service', 'CRUD services', 'Operations service', 'AutoMapper profile'] },
+      { h: 'Data layer', n: ['Generic repository', 'Product repository', 'Operations repository', 'EF Core DbContext'] },
+      { h: 'SQL Server tables', n: ['Products', 'Categories', 'Warehouses', 'StockBalances', 'StockTransactions', 'PurchaseOrders', 'SalesOrders', 'Users and Roles'] }
+    ],
+    feats: ['CRUD with search, category and status filters, and paging for products, categories, suppliers, customers and warehouses', 'Purchases add stock and sales deduct it, per warehouse, with every movement logged as a transaction', 'Stock adjustments and low-stock alerts against each product\'s reorder level', 'Dashboard with totals, a low-stock chart and a transaction mix chart, plus a printable reports page', 'Login, first-admin setup, user and role management, and notifications', 'Layered solution: Model, BLL and DAL projects behind the web project'],
+    tb: [['Language', 'C#'], ['Framework', 'ASP.NET Core MVC and Web API, .NET 10'], ['Data access', 'Entity Framework Core'], ['Database', 'SQL Server'], ['Pattern', 'Layered: Model, BLL, DAL, Web']],
+    repo: 'https://github.com/adel141/StockFlow', repoText: 'github.com/adel141/StockFlow', clone: 'git clone https://github.com/adel141/StockFlow.git'
+  },
+  {
     name: 'Prescription YOLO', kind: 'AI and ML', title: 'Automated Prescription Analysis with YOLO',
     blurb: 'Detects medicine names on prescription photos and maps them to the companies that make them.',
     tags: ['YOLO', 'Python', 'MedEx data'], metric: '0.87', metricLabel: 'mAP@0.5',
@@ -667,8 +683,8 @@ class Component extends DCLogic {
     /* skills */
     var skills = [
       ['Languages', 'C#', 'PlanPro'], ['Languages', 'Java', 'TravelMatrix'], ['Languages', 'Python', 'EDGE Django final project'], ['Languages', 'SQL', 'PlanPro database schema'], ['Languages', 'JavaScript, HTML, CSS, PHP', 'Job Portal, Web Technologies course'], ['Languages', 'Dart', 'Nogor Nojor'],
-      ['Frameworks', 'ASP.NET', 'AIUB course and Ostad course'], ['Frameworks', 'Django', 'EDGE Django final project'], ['Frameworks', '.NET Framework, Windows Forms', 'PlanPro'], ['Frameworks', 'ASP.NET Core Web API, Entity Framework Core', 'ZeroHunger API'], ['Frameworks', 'Flutter, Dart, Riverpod', 'Nogor Nojor'],
-      ['Data', 'Microsoft SQL Server, SSMS', 'PlanPro'],
+      ['Frameworks', 'ASP.NET', 'AIUB course and Ostad course'], ['Frameworks', 'Django', 'EDGE Django final project'], ['Frameworks', '.NET Framework, Windows Forms', 'PlanPro'], ['Frameworks', 'ASP.NET Core MVC and Web API, Entity Framework Core', 'StockFlow, ZeroHunger API'], ['Frameworks', 'Flutter, Dart, Riverpod', 'Nogor Nojor'],
+      ['Data', 'Microsoft SQL Server, SSMS', 'StockFlow, PlanPro'],
       ['AI and ML', 'Machine Learning, NLP, Computer Vision and Pattern Recognition', 'AIUB coursework'],
       ['Tools', 'Git, GitHub, Visual Studio, VS Code, NetBeans, IntelliJ IDEA', 'All projects'],
       ['Design', 'Adobe Photoshop, Adobe Illustrator', 'Interface assets and graphics']
