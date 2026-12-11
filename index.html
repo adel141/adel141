@@ -23,6 +23,11 @@ button{font-family:inherit}
 .tabbtn:hover{background:var(--grid)}
 .linkrow:hover{background:var(--ink);color:var(--paper)}
 .shot:hover img{opacity:.92}
+.shotnav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;display:flex;align-items:center;justify-content:center;padding:0 0 3px;font-size:24px;line-height:1;background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.shotnav:hover,.lbbtn:hover{background:var(--red);border-color:var(--red);color:var(--redink)}
+.shotmain:hover img{opacity:.94}
+.thumb:hover{opacity:1!important}
+.lbbtn{flex:0 0 auto;min-width:40px;height:40px;padding:0 12px;background:transparent;color:inherit;border:1.5px solid currentColor;font:inherit;cursor:pointer}
 .card{transition:transform .18s ease, box-shadow .18s ease}
 .card:hover{transform:translateY(-3px); box-shadow:5px 5px 0 var(--red)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
@@ -144,6 +149,7 @@ button{font-family:inherit}
           <span style="display:flex; align-items:baseline; gap:10px; padding-top:12px; border-top:1px solid {{c.line}}">
             <span style="font-family:'Big Shoulders Display','Arial Narrow',sans-serif; font-weight:800; font-size:40px; line-height:1; color:{{c.accent}}">{{c.metric}}</span>
             <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.06em; color:{{c.sub}}">{{c.metricLabel}}</span>
+            <span style="margin-left:auto; white-space:nowrap; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.06em; color:{{c.sub}}">{{c.shots}}</span>
           </span>
         </span>
       </button>
@@ -157,6 +163,33 @@ button{font-family:inherit}
         <h3 style="margin:6px 0 0; font-family:'Big Shoulders Display','Arial Narrow',sans-serif; font-weight:800; text-transform:uppercase; line-height:.95; font-size:40px">{{proj.title}}</h3>
         <p style="margin:10px 0 0; max-width:72ch">{{proj.summary}}</p>
       </div>
+
+      <template data-sc="if" value="{{proj.hasShots}}" hint-placeholder-val="{{true}}">
+        <div style="display:grid; gap:10px; min-width:0">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding-bottom:6px; border-bottom:1px solid var(--line)">
+            <h4 style="margin:0; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink2)">{{proj.shotHead}}</h4>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; color:var(--ink2)">{{proj.shotPos}}</span>
+          </div>
+          <div style="position:relative; border:1.5px solid var(--ink); background:var(--grid)">
+            <button type="button" class="shotmain" onClick="{{proj.openShot}}" aria-label="Open full size: {{proj.shotCap}}" style="display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in">
+              <img src="{{proj.shotSrc}}" alt="{{proj.shotCap}}" style="display:block; width:100%; height:clamp(240px, 52vw, 500px); object-fit:contain">
+            </button>
+            <button type="button" class="shotnav" onClick="{{proj.prevShot}}" aria-label="Previous screenshot" style="left:10px">&#8249;</button>
+            <button type="button" class="shotnav" onClick="{{proj.nextShot}}" aria-label="Next screenshot" style="right:10px">&#8250;</button>
+          </div>
+          <p style="margin:0; font-size:14px">{{proj.shotCap}}</p>
+          <template data-sc="if" value="{{proj.hasShotNote}}" hint-placeholder-val="{{false}}">
+            <p style="margin:0; font-size:12.5px; color:var(--ink2)">{{proj.shotNote}}</p>
+          </template>
+          <div class="thumbs" role="group" aria-label="Screenshots" style="display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px">
+            <template data-sc="for" list="{{proj.thumbs}}" as="t" hint-placeholder-count="6">
+              <button type="button" class="thumb" onClick="{{t.pick}}" aria-pressed="{{t.on}}" aria-label="{{t.label}}" style="flex:0 0 auto; padding:0; background:var(--grid); border:2px solid {{t.border}}; cursor:pointer; opacity:{{t.op}}">
+                <img src="{{t.src}}" alt="" loading="lazy" style="display:block; height:64px; width:auto; max-width:120px; object-fit:cover">
+              </button>
+            </template>
+          </div>
+        </div>
+      </template>
 
       <template data-sc="if" value="{{proj.hasGroups}}" hint-placeholder-val="{{false}}">
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap:24px">
@@ -209,6 +242,21 @@ button{font-family:inherit}
       </template>
     </div>
   </div>
+
+  <template data-sc="if" value="{{lb.open}}" hint-placeholder-val="{{false}}">
+    <div class="lightbox" role="dialog" aria-modal="true" aria-label="{{lb.cap}}" onClick="{{lb.close}}" style="position:fixed; inset:0; z-index:100; background:rgba(6,12,22,.97); backdrop-filter:blur(6px); display:grid; grid-template-rows:auto 1fr auto; gap:12px; padding:16px; color:#f1f4f8">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em">
+        <span>{{lb.pos}}</span>
+        <button type="button" id="lbclose" class="lbbtn" onClick="{{lb.close}}" aria-label="Close">Close &#215;</button>
+      </div>
+      <div style="min-height:0; display:flex; align-items:center; justify-content:center; gap:10px">
+        <button type="button" class="lbbtn" onClick="{{lb.prev}}" aria-label="Previous screenshot" style="font-size:22px">&#8249;</button>
+        <img src="{{lb.src}}" alt="{{lb.cap}}" style="min-width:0; max-width:100%; max-height:100%; object-fit:contain; background:#fff; box-shadow:0 10px 40px rgba(0,0,0,.5)">
+        <button type="button" class="lbbtn" onClick="{{lb.next}}" aria-label="Next screenshot" style="font-size:22px">&#8250;</button>
+      </div>
+      <p style="margin:0; text-align:center; font-size:14px">{{lb.cap}}</p>
+    </div>
+  </template>
 </section>
 
 <!-- skills -->
@@ -461,6 +509,7 @@ var PROJECTS = [
     ],
     feats: ['CRUD with search, category and status filters, and paging for products, categories, suppliers, customers and warehouses', 'Purchases add stock and sales deduct it, per warehouse, with every movement logged as a transaction', 'Stock adjustments and low-stock alerts against each product\'s reorder level', 'Dashboard with totals, a low-stock chart and a transaction mix chart, plus a printable reports page', 'Login, first-admin setup, user and role management, and notifications', 'Layered solution: Model, BLL and DAL projects behind the web project'],
     tb: [['Language', 'C#'], ['Framework', 'ASP.NET Core MVC and Web API, .NET 10'], ['Data access', 'Entity Framework Core'], ['Database', 'SQL Server'], ['Pattern', 'Layered: Model, BLL, DAL, Web']],
+    shots: [['img/projects/stockflow/dashboard.png', 'Dashboard with stock, sales and low-stock totals'], ['img/projects/stockflow/products.png', 'Products list'], ['img/projects/stockflow/inventory.png', 'Inventory levels'], ['img/projects/stockflow/sales-create.png', 'Recording a sale'], ['img/projects/stockflow/transactions.png', 'Stock transactions'], ['img/projects/stockflow/reports.png', 'Reports']],
     repo: 'https://github.com/adel141/StockFlow', repoText: 'github.com/adel141/StockFlow', clone: 'git clone https://github.com/adel141/StockFlow.git'
   },
   {
@@ -480,6 +529,9 @@ var PROJECTS = [
     ],
     feats: ['Detects medicine names directly, which avoids OCR trouble with handwriting', 'Maps detected brands to manufacturers using scraped MedEx data', 'Square (11.0%) and Incepta (10.1%) came out as the market leaders', 'Notes the limits: 1,445 classes is a hard problem and name mismatches cannot be fixed after detection'],
     tb: [['Type', 'Research paper, group project'], ['Course', 'Machine Learning, AIUB'], ['Team', 'Hamed Mohammed Adel, Eva Jahan, Zifanur Rahman, Shaikat Das Joy'], ['Metrics', 'Precision 0.836, Recall 0.837']],
+    shots: [['img/projects/yolo/pipeline.png', 'Method: from prescription images to detection and analysis'], ['img/projects/yolo/top-companies.png', 'Top 10 companies in the analysed prescriptions'], ['img/projects/yolo/market-share.png', 'Market share by company']],
+    shotHead: 'Figures from the report',
+    shotNote: 'These are figures from the research paper, not screens of an app.',
     repo: '', repoText: '', clone: ''
   },
   {
@@ -499,6 +551,9 @@ var PROJECTS = [
     ],
     feats: ['Two datasets: Reuters 50-50 with 50 authors and Spooky Author with 3 (Poe, Lovecraft, Shelley)', 'Grid over learning rate, batch size and weight decay, with a 70/15/15 stratified split', 'Transformers helped most on the hard 50-class task; a simple Bag-of-Words model held up on the easy 3-class task', 'The write-up explains why, including preprocessing that strips the style cues transformers use'],
     tb: [['Type', 'Course project, Group 09'], ['Course', 'Natural Language Processing, AIUB'], ['Team', 'Eva Jahan, Hamed Mohammed Adel, Touhid Ahmed Antu, Abdullah Farhan'], ['Tools', 'Python, NLTK, spaCy, scikit-learn, Hugging Face']],
+    shots: [['img/projects/authorship/bert-roberta-accuracy.png', 'BERT and RoBERTa: accuracy'], ['img/projects/authorship/bert-roberta-f1.png', 'BERT and RoBERTa: F1 score'], ['img/projects/authorship/bert-roberta-validation-loss.png', 'BERT and RoBERTa: validation loss'], ['img/projects/authorship/naive-bayes-confusion-50-authors.png', 'Naive Bayes confusion matrix, 50 authors'], ['img/projects/authorship/naive-bayes-confusion-spooky.png', 'Naive Bayes confusion matrix, Spooky Author dataset']],
+    shotHead: 'Figures from the report',
+    shotNote: 'These are result charts from the project reports, not screens of an app.',
     repo: '', repoText: '', clone: ''
   },
   {
@@ -515,22 +570,24 @@ var PROJECTS = [
     ],
     feats: ['Registration and login with separate dashboards for seekers, employers, recruiters and admins', 'Seekers: job search, applications, saved jobs, job alerts, notifications, messages and complaints', 'Employers: post and manage jobs, review and shortlist applicants, analytics, messaging', 'Recruiters: client list, outreach, application pipeline and analytics', 'Admins: approve or reject users, manage categories and featured jobs, resolve complaints, site analytics', 'MVC layout with models, controllers and views, and mysqli with error reporting'],
     tb: [['Language', 'PHP, JavaScript, HTML, CSS'], ['Database', 'MySQL (mysqli)'], ['Pattern', 'MVC with AJAX endpoints'], ['Course', 'Web Technologies, AIUB'], ['Tables', 'users, jobs, applications and 11 more']],
+    shots: [['img/projects/jobportal/login.png', 'Sign in'], ['img/projects/jobportal/register.png', 'Registration'], ['img/projects/jobportal/seeker-applications.png', 'Job seeker: my applications'], ['img/projects/jobportal/employer-dashboard.png', 'Employer dashboard'], ['img/projects/jobportal/employer-jobs.png', 'Employer: posted jobs'], ['img/projects/jobportal/employer-applicants.png', 'Employer: applicants'], ['img/projects/jobportal/recruiter-dashboard.png', 'Recruiter dashboard'], ['img/projects/jobportal/recruiter-pipeline.png', 'Recruiter: hiring pipeline'], ['img/projects/jobportal/admin-dashboard.png', 'Admin dashboard'], ['img/projects/jobportal/admin-analytics.png', 'Admin analytics']],
     repo: 'https://github.com/adel141/webtech_project', repoText: 'github.com/adel141/webtech_project', clone: 'git clone https://github.com/adel141/webtech_project.git'
   },
   {
     name: 'Nogor Nojor', kind: 'Mobile', title: 'Nogor Nojor: Civic Issue Reporting App',
     blurb: 'A Flutter app for reporting local public problems in Bangladesh and tracking them until they are solved. In progress.',
     tags: ['Flutter', 'Dart', 'Riverpod'], metric: 'Flutter', metricLabel: 'in progress',
-    summary: 'A mobile-first civic platform where citizens report problems such as broken roads, blocked drains, garbage, streetlights and waterlogging, and admins and workers move each report through review, assignment and resolution. The Flutter app is in early development: the app shell, routing and the splash and sign-in screens are built, and the report, map and admin features are planned.',
+    summary: 'A mobile-first civic platform where citizens report problems such as broken roads, blocked drains, garbage, streetlights and waterlogging, and admins and workers move each report through review, assignment and resolution. Work happens on feature branches that are not yet merged into main. The latest branch adds Firebase sign-in, Firestore, Storage and Cloud Messaging, a map of reports, photo and location capture, and separate citizen, worker, admin and super-admin views, with 57 tests.',
     groups: [],
     cols: [
-      { h: 'Roles', n: ['Citizen', 'Admin', 'Worker'] },
-      { h: 'App built so far', n: ['App shell', 'go_router routing', 'Splash screen', 'Sign-in screen widgets'] },
-      { h: 'Planned features', n: ['Report with photo and location', 'Map of nearby reports', 'Upvotes and comments', 'Admin and worker dashboards'] },
-      { h: 'Planned backend', n: ['Firebase Authentication', 'Cloud Firestore', 'Firebase Storage', 'Cloud Messaging'] }
+      { h: 'Roles', n: ['Citizen', 'Worker', 'Admin', 'Super admin'] },
+      { h: 'Built on feature branches', n: ['Report with photo and location', 'Map of reports (flutter_map)', 'Upvotes and comments', 'Admin and worker dashboards'] },
+      { h: 'Backend', n: ['Firebase Authentication', 'Cloud Firestore', 'Firebase Storage', 'Cloud Messaging'] }
     ],
     feats: ['Report status flow: Submitted, Under Review, Assigned, In Progress, Solved, Closed', 'Eight problem categories, with Bengali labels', 'Feature-based folder structure with Riverpod for state and go_router for navigation', 'A planned Next.js admin panel alongside the mobile app'],
-    tb: [['Framework', 'Flutter, Dart'], ['State and routing', 'Riverpod, go_router'], ['Status', 'In development'], ['Targets', 'Android, web, Windows, Linux']],
+    tb: [['Framework', 'Flutter, Dart'], ['State and routing', 'Riverpod, go_router'], ['Status', 'In development, on feature branches'], ['Targets', 'Android, web, Windows, Linux']],
+    shots: [['img/projects/nogornojor/splash.png', 'Splash screen'], ['img/projects/nogornojor/welcome.png', 'Welcome'], ['img/projects/nogornojor/home.png', 'Home: reports nearby'], ['img/projects/nogornojor/categories.png', 'Problem categories'], ['img/projects/nogornojor/report-detail.png', 'Report details and status'], ['img/projects/nogornojor/comments.png', 'Comments on a report'], ['img/projects/nogornojor/submit-photo.png', 'New report: photo'], ['img/projects/nogornojor/submit-location.png', 'New report: location'], ['img/projects/nogornojor/my-reports.png', 'My reports'], ['img/projects/nogornojor/admin.png', 'Admin view'], ['img/projects/nogornojor/admin-stats.png', 'Admin statistics'], ['img/projects/nogornojor/worker.png', 'Worker view']],
+    shotNote: 'Captured from the fix/ui-polish branch, which runs on mock data.',
     repo: 'https://github.com/adel141/Nogor-Nojor', repoText: 'github.com/adel141/Nogor-Nojor', clone: 'git clone https://github.com/adel141/Nogor-Nojor.git'
   },
   {
@@ -547,6 +604,9 @@ var PROJECTS = [
     ],
     feats: ['CRUD endpoints for restaurants, food items, employees and collection requests', 'Collection requests by restaurant, and assignments by employee or request', 'Status updates on requests and assignments through PUT endpoints', 'Separate API, BLL and DAL projects in one solution'],
     tb: [['Language', 'C#'], ['Framework', 'ASP.NET Core Web API'], ['Data access', 'Entity Framework Core'], ['Database', 'SQL Server'], ['Pattern', 'Three-layer, repository and service']],
+    shots: [['img/projects/zerohunger/endpoints-assignments-employees.png', 'Assignments and Employees endpoints'], ['img/projects/zerohunger/endpoints-requests-fooditems.png', 'Food collection requests and Food items endpoints'], ['img/projects/zerohunger/endpoints-restaurants-schemas.png', 'Restaurants endpoints and data models']],
+    shotHead: 'API endpoints',
+    shotNote: 'The project is an API with no front end. Swagger UI was added locally only to list the endpoints.',
     repo: 'https://github.com/adel141/ZeroHungerSol', repoText: 'github.com/adel141/ZeroHungerSol', clone: 'git clone https://github.com/adel141/ZeroHungerSol.git'
   },
   {
@@ -563,6 +623,7 @@ var PROJECTS = [
     ],
     feats: ['Registration and login with role-based dashboards', 'Event creation and management', 'Venue booking and scheduling', 'Attendee registration and feedback', 'Sponsor management and notifications', 'Normalized schema with foreign keys for referential integrity'],
     tb: [['Language', 'C#, .NET Framework'], ['Interface', 'Windows Forms, Siticone UI'], ['Database', 'Microsoft SQL Server'], ['Course', 'AIUB OOP2, Fall 2024-2025']],
+    shots: [['img/projects/planpro/login.png', 'Sign in'], ['img/projects/planpro/registration.png', 'Registration'], ['img/projects/planpro/admin-dashboard.png', 'Admin dashboard'], ['img/projects/planpro/attendee-dashboard.png', 'Attendee dashboard'], ['img/projects/planpro/event-registration.png', 'Event registration'], ['img/projects/planpro/feedback.png', 'Event feedback'], ['img/projects/planpro/venue-dashboard.png', 'Venue dashboard'], ['img/projects/planpro/forget-password.png', 'Password reset']],
     repo: 'https://github.com/adel141/PlanPro', repoText: 'github.com/adel141/PlanPro', clone: 'git clone https://github.com/adel141/PlanPro.git'
   },
   {
@@ -579,6 +640,7 @@ var PROJECTS = [
     ],
     feats: ['Create, read, update and delete for travel packages', 'User management: add, edit, remove, search', 'Separate admin and user dashboards', 'Password recovery and payment screens', 'Inheritance, encapsulation, polymorphism and interfaces', 'File-based persistence in plain text files'],
     tb: [['Language', 'Java'], ['Interface', 'Java Swing'], ['Storage', 'Local text files'], ['Course', 'AIUB OOP1, Summer 2023-2024']],
+    shots: [['img/projects/travelmatrix/login.png', 'Sign in'], ['img/projects/travelmatrix/registration.png', 'Registration'], ['img/projects/travelmatrix/admin-dashboard.png', 'Admin dashboard'], ['img/projects/travelmatrix/user-dashboard.png', 'User dashboard'], ['img/projects/travelmatrix/show-packages.png', 'Tour packages'], ['img/projects/travelmatrix/add-package.png', 'Admin: add a package'], ['img/projects/travelmatrix/payment.png', 'Payment']],
     repo: 'https://github.com/adel141/TravelMatrix', repoText: 'github.com/adel141/TravelMatrix', clone: 'git clone https://github.com/adel141/TravelMatrix.git'
   },
   {
@@ -590,6 +652,7 @@ var PROJECTS = [
     cols: [{ h: 'Framework', n: ['Python', 'Django'] }, { h: 'Applications', n: ['Blog', 'Personal Portfolio'] }],
     feats: ['Blog application built with Django', 'Personal portfolio website built with Django', 'Completed for the EDGE Python (Django) certificate'],
     tb: [['Language', 'Python'], ['Framework', 'Django'], ['Programme', 'EDGE, Bangladesh Computer Council'], ['Certificate', 'EDGE-DSTS-123-9139-00019']],
+    shots: [['img/projects/django/blog-home.png', 'Blog: home'], ['img/projects/django/blog-post.png', 'Blog: a post'], ['img/projects/django/blog-new-post.png', 'Blog: writing a post'], ['img/projects/django/blog-profile.png', 'Blog: profile'], ['img/projects/django/blog-login.png', 'Blog: sign in'], ['img/projects/django/blog-register.png', 'Blog: registration'], ['img/projects/django/portfolio-home.png', 'Portfolio app: home'], ['img/projects/django/portfolio-contact.png', 'Portfolio app: contact form']],
     repo: 'https://github.com/adel141/EDGE_Django_Final_Project', repoText: 'github.com/adel141/EDGE_Django_Final_Project', clone: 'git clone https://github.com/adel141/EDGE_Django_Final_Project.git'
   }
 ];
@@ -600,13 +663,19 @@ var TERM = '$ whoami\nhamed-adel, CSE student at AIUB\n$ git log --oneline -3\na
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { wi: 0, tpos: 0, dark: null, proj: 0, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
+    this.state = { wi: 0, tpos: 0, dark: null, proj: 0, shot: 0, lb: false, pf: 'All', skill: 'All', ctab: 0, ws: 'All', copied: '' };
   }
 
   componentDidMount() {
     var self = this;
     var reduce = false;
     try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    document.addEventListener('keydown', function (e) {
+      if (!self.state.lb) return;
+      if (e.key === 'Escape') { e.preventDefault(); self.closeShot(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); self.stepShot(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); self.stepShot(-1); }
+    });
     if (reduce) { this.setState({ auto: false, tpos: TERM.length }); return; }
     this.wordTimer = setInterval(function () { self.setState({ wi: self.state.wi + 1 }); }, 2600);
     this.typer = setInterval(function () {
@@ -622,6 +691,25 @@ class Component extends DCLogic {
     if (this.timer) clearInterval(this.timer);
     if (this.typer) clearInterval(this.typer);
     if (this.wordTimer) clearInterval(this.wordTimer);
+  }
+
+  stepShot(d) {
+    var n = (PROJECTS[this.state.proj].shots || []).length;
+    if (n) this.setState({ shot: (this.state.shot + d + n) % n });
+  }
+
+  openShot() {
+    this.lastFocus = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    this.setState({ lb: true });
+    setTimeout(function () { var b = document.getElementById('lbclose'); if (b) b.focus(); }, 60);
+  }
+
+  closeShot() {
+    document.body.style.overflow = '';
+    this.setState({ lb: false });
+    var f = this.lastFocus;
+    setTimeout(function () { if (f && f.focus) f.focus(); }, 60);
   }
 
   copy(text) {
@@ -659,7 +747,8 @@ class Component extends DCLogic {
         accent: on ? T.paper : T.red, lift: 'perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))' + (on ? ' translateY(-3px)' : ''),
         tilt: function (e) { try { var el = e.currentTarget, r = el.getBoundingClientRect(); var px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; el.style.setProperty('--ry', (px * 9).toFixed(1) + 'deg'); el.style.setProperty('--rx', (-py * 9).toFixed(1) + 'deg'); } catch (x) {} },
         untilt: function (e) { try { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); } catch (x) {} }, shadow: on ? '6px 6px 0 ' + T.red : 'none',
-        pick: function () { self.setState({ proj: i }); }
+        shots: x.shots && x.shots.length ? x.shots.length + (/^Figures/.test(x.shotHead || '') ? ' figures' : ' screens') : '',
+        pick: function () { self.setState({ proj: i, shot: 0 }); }
       });
     });
     var p = PROJECTS[s.proj];
@@ -678,6 +767,27 @@ class Component extends DCLogic {
       cols: p.cols.map(function (c, i) { return { h: c.h, showArrow: i > 0, nodes: c.n.map(function (t) { return { t: t }; }) }; }),
       feats: p.feats.map(function (t) { return { t: t }; }),
       tb: p.tb.map(function (r) { return { k: r[0], v: r[1] }; })
+    };
+    var shots = p.shots || [];
+    var si = Math.min(s.shot, Math.max(0, shots.length - 1));
+    var cur = shots[si] || ['', ''];
+    var pos = shots.length ? (si + 1) + ' / ' + shots.length : '';
+    proj.hasShots = shots.length > 0;
+    proj.shotHead = p.shotHead || 'Screenshots';
+    proj.shotNote = p.shotNote || ''; proj.hasShotNote = !!p.shotNote;
+    proj.shotSrc = cur[0]; proj.shotCap = cur[1]; proj.shotPos = pos;
+    proj.prevShot = function () { self.stepShot(-1); };
+    proj.nextShot = function () { self.stepShot(1); };
+    proj.openShot = function () { self.openShot(); };
+    proj.thumbs = shots.map(function (x, k) {
+      var on = k === si;
+      return { src: x[0], label: 'Show screenshot ' + (k + 1) + ': ' + x[1], on: on, border: on ? T.red : 'transparent', op: on ? 1 : .6,
+        pick: function () { self.setState({ shot: k }); } };
+    });
+    var lb = {
+      open: s.lb && shots.length > 0, src: cur[0], cap: cur[1], pos: p.name + '  ' + pos,
+      close: function (e) { if (e && e.target && e.target.tagName === 'IMG') return; self.closeShot(); },
+      prev: function () { self.stepShot(-1); }, next: function () { self.stepShot(1); }
     };
 
     /* skills */
@@ -776,7 +886,7 @@ class Component extends DCLogic {
       nextWord: function () { self.setState({ wi: s.wi + 1 }); },
       themeLabel: dark ? 'Light theme' : 'Dark theme',
       toggleTheme: function () { self.setState({ dark: !dark }); },
-      projChips: projChips, cards: cards, proj: proj, projCount: PROJECTS.length + ' projects / ' + cards.length + ' shown',
+      projChips: projChips, cards: cards, proj: proj, lb: lb, projCount: PROJECTS.length + ' projects / ' + cards.length + ' shown',
       skillChips: skillChips, skillRows: skillRows,
       certTabs: certTabs, certItems: certItems, certNote: certNote, copied: s.copied,
       copyMail: function () { self.copy('hamedmohammedadel@gmail.com'); },
