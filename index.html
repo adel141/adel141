@@ -869,8 +869,8 @@ class Component extends DCLogic {
     var self = this;
     var dark = s.dark === null ? this.props.theme === 'dark' : s.dark;
     var T = dark
-      ? { paper: '#0a1f3a', sheet: '#0e2a4d', ink: '#e3edf8', ink2: '#9fb8d2', line: '#36618f', grid: '#12335a', red: '#ff8576', redink: '#0a1f3a', glow: 'rgba(255,133,118,.16)' }
-      : { paper: '#f1f4f8', sheet: '#fbfcfd', ink: '#12243a', ink2: '#455a72', line: '#b3c2d3', grid: '#e1e8f0', red: '#c42f2b', redink: '#ffffff', glow: 'rgba(196,47,43,.10)' };
+      ? { paper: '#0a1f3a', sheet: 'rgba(14,42,77,.86)', ink: '#e3edf8', ink2: '#9fb8d2', line: '#36618f', grid: '#12335a', red: '#ff8576', redink: '#0a1f3a', glow: 'rgba(255,133,118,.16)' }
+      : { paper: '#f1f4f8', sheet: 'rgba(251,252,253,.88)', ink: '#12243a', ink2: '#455a72', line: '#b3c2d3', grid: '#e1e8f0', red: '#c42f2b', redink: '#ffffff', glow: 'rgba(196,47,43,.10)' };
     window.__theme = { dark: dark, ink: T.ink, ink2: T.ink2, red: T.red, paper: T.paper };
     document.documentElement.style.background = T.paper;
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
